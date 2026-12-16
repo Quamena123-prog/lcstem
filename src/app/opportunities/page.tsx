@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import OpportunitiesShell from '@/components/opportunities/OpportunitiesShell';
+import SheppyCard from '@/components/opportunities/SheppyCard';
 import { categories, departments, getOpportunities } from '@/data/opportunities';
 
 // Rebuild hourly so closed listings drop off without a deploy
@@ -58,6 +59,7 @@ export default function OpportunitiesPage() {
           </section>
         ))}
       </div>
+      <SheppyCard />
     </OpportunitiesShell>
   );
 }
