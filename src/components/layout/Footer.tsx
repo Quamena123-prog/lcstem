@@ -1,15 +1,11 @@
 'use client';
 
+import SubscribeForm from '@/components/ui/SubscribeForm';
 import Link from 'next/link';
-import { Mail, Phone, MapPin, Send, ArrowUpRight, Heart, Lock, ArrowUp, Compass, GraduationCap } from 'lucide-react';
+import { Mail, Phone, MapPin, ArrowUpRight, Heart, ArrowUp, Compass, GraduationCap } from 'lucide-react';
 import Logo from '@/components/ui/Logo';
 
 export default function Footer() {
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    alert('Thank you for subscribing to the L.C. STEM Newsletter!');
-  };
-
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -134,28 +130,9 @@ export default function Footer() {
               <Mail className="h-4 w-4" /> STEM Dispatch
             </h4>
             <p className="font-sans text-sm sm:text-base leading-relaxed text-slate-300">
-              Get bi-weekly updates on student hackathons, research awards, and internship placements.
+              Get an email whenever new opportunities, student wins or events go up on LC STEM.
             </p>
-            <form onSubmit={handleSubscribe} className="space-y-2.5">
-              <div className="relative">
-                <input
-                  type="email"
-                  placeholder="email@example.com"
-                  required
-                  className="w-full rounded-full border border-white/20 bg-white/10 px-4 py-3 font-sans text-sm text-white placeholder-slate-400 focus:outline-none focus:border-purple-400 focus:bg-purple-950/40 transition-all pr-12 shadow-inner"
-                />
-                <button
-                  type="submit"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full btn-gradient-lime cursor-pointer shadow-lg"
-                  aria-label="Subscribe"
-                >
-                  <Send className="h-4 w-4 text-[#0B051D]" />
-                </button>
-              </div>
-              <span className="font-mono text-xs text-slate-400 flex items-center pl-2">
-                <Lock className="h-3 w-3 inline mr-1 text-slate-400" /> No spam. Unsubscribe anytime.
-              </span>
-            </form>
+            <SubscribeForm variant="footer" />
           </div>
 
         </div>

@@ -1,0 +1,56 @@
+import { FROM, INBOX, getResend, getSegmentId } from '@/lib/email/resend';
+import { updatesEmail } from '@/lib/email/templates';
+import { newSinceLaunch } from '@/lib/email/updates';
+
+// Never cache: this runs on a schedule and must see the latest deploy.
+export const dynamic = 'force-dynamic';
+
+const NAME_PREFIX = 'auto-update ';
+
+/**
+ * Runs daily (see vercel.json). Finds anything new on the site that hasn't been
+ * emailed yet and sends one update email to every subscriber, with links to
+ * exactly where each item was posted. Which items were already emailed is read
+ * back from the names of earlier broadcasts, so re-running it never double-sends.
+ */
+export async function GET(request: Request) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  const resend = getResend();
+  if (!resend) return Response.json({ error: 'RESEND_API_KEY is not set' }, { status: 503 });
+
+  // Keys already announced, recorded in earlier broadcast names
+  const announced = new Set<string>();
+  let after: string | undefined;
+  for (let page = 0; page < 20; page++) {
+    const { data, error } = await resend.broadcasts.list(after ? { limit: 100, after } : { limit: 100 });
+    if (error) return Response.json({ error: error.message }, { status: 502 });
+    for (const b of data?.data ?? []) {
+      if (b.name?.startsWith(NAME_PREFIX)) b.name.slice(NAME_PREFIX.length).split(' ').forEach((k) => announced.add(k));
+    }
+    if (!data?.has_more || !data.data.length) break;
+    after = data.data[data.data.length - 1].id;
+  }
+
+  const fresh = newSinceLaunch().filter((i) => !announced.has(i.key));
+  if (fresh.length === 0) return Response.json({ ok: true, sent: 0 });
+
+  const items = fresh.slice(0, 15);
+  const email = updatesEmail(items);
+  const segmentId = await getSegmentId(resend);
+  const { data, error } = await resend.broadcasts.create({
+    name: `${NAME_PREFIX}${items.map((i) => i.key).join(' ')}`,
+    segmentId,
+    from: FROM,
+    replyTo: INBOX,
+    subject: email.subject,
+    html: email.html,
+    send: true,
+  });
+  if (error) return Response.json({ error: error.message }, { status: 502 });
+
+  return Response.json({ ok: true, sent: items.length, broadcast: data?.id, items: items.map((i) => i.key) });
+}
