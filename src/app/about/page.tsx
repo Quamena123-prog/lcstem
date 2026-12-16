@@ -41,10 +41,10 @@ export default function AboutPage() {
                 The Student Community
               </h2>
               <p className="font-sans text-base sm:text-lg leading-relaxed text-gray-600">
-                We are a self-organized collective of student developers, peer tutors, laboratory research leads, and analytical modelers. We recognized that our peers were constantly accomplishing incredible feats—securing enterprise tech internships, passing rigorous actuary exams, and co-authoring scientific papers—yet these victories remained locked within personal resumes.
+                We&apos;re a group of Livingstone students who build software, tutor each other, run lab research and work through tough math together. We started LC STEM because our classmates kept doing great things, like landing tech internships, earning certifications, becoming student ambassadors, and entering hackathons and research competitions and actually winning them. They were putting Livingstone College on the map, and almost nobody knew about it. Those wins were sitting on resumes instead of being shared.
               </p>
               <p className="font-sans text-base sm:text-lg leading-relaxed text-gray-600">
-                LC STEM is built by students, for students. We coordinate peer study circles, hackathon sprint groups, and open-source project squads to support one another in stepping onto the global technology stage.
+                LC STEM is run by students, for students. We organize study groups, hackathon teams and open-source projects so nobody has to figure it out alone, and we help each other take the next step, whether that&apos;s a first internship or a first conference talk.
               </p>
             </ScrollReveal>
 
