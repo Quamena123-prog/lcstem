@@ -123,7 +123,7 @@ export default function Footer() {
               </div>
               <div className="flex items-center gap-3">
                 <Mail className="h-5 w-5 shrink-0 text-purple-400" />
-                <span className="truncate">stem@livingstone.edu</span>
+                <a href="mailto:info@lcstem.com" className="truncate hover:text-white transition-colors">info@lcstem.com</a>
               </div>
             </div>
           </div>

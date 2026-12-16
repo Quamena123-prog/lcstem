@@ -170,7 +170,7 @@ function ContactFormContent() {
                 </div>
                 <div>
                   <h4 className="font-bold text-gray-900">Direct Email</h4>
-                  <p className="text-gray-600 font-sans">stem@livingstone.edu</p>
+                  <a href="mailto:info@lcstem.com" className="text-gray-600 font-sans hover:text-purple-700 underline-offset-4 hover:underline">info@lcstem.com</a>
                 </div>
               </div>
 
