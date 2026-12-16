@@ -5,8 +5,6 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Briefcase, CalendarCheck, Mail, Mic, PartyPopper, Sparkles } from 'lucide-react';
 
 const SHEPPY_URL = 'https://getsheppy.com';
-// Shep's portrait, served by Sheppy's own site
-const SHEP_IMG = 'https://getsheppy.com/apple-icon.png';
 
 const tips = [
   'Woof! I read your Gmail (read-only) and track every application for you.',
@@ -39,14 +37,6 @@ export default function SheppyCard() {
   const [hearts, setHearts] = useState<Heart[]>([]);
   const [pets, setPets] = useState(0);
   const [stage, setStage] = useState(-1);
-  const [imgFailed, setImgFailed] = useState(false);
-  const imgRef = useRef<HTMLImageElement>(null);
-
-  // The image can fail before React hydrates and attaches onError
-  useEffect(() => {
-    const img = imgRef.current;
-    if (img && img.complete && img.naturalWidth === 0) setImgFailed(true);
-  }, []);
   const heartId = useRef(0);
 
   // Clear old hearts after they float away
@@ -96,29 +86,16 @@ export default function SheppyCard() {
             <motion.button
               type="button"
               onClick={petShep}
-              aria-label="Pet Shep the dog for a tip"
+              aria-label="Pet the dog for a tip from Shep"
               whileHover={reduce ? undefined : { rotate: [0, -6, 6, -4, 0], transition: { duration: 0.6 } }}
               whileTap={reduce ? undefined : { scale: 0.92 }}
               animate={reduce ? undefined : { y: [0, -6, 0] }}
               transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
               className="block h-36 w-36 cursor-pointer overflow-hidden rounded-full border-4 border-white bg-[#cfe3ff] shadow-xl outline-offset-4 focus-visible:outline-2 focus-visible:outline-gray-900"
             >
-              {imgFailed ? (
-                <span role="img" aria-label="Shep, Sheppy's dog mascot" className="flex h-full w-full items-center justify-center text-7xl">
-                  🐶
-                </span>
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  ref={imgRef}
-                  src={SHEP_IMG}
-                  alt="Shep, Sheppy's dog mascot"
-                  width={180}
-                  height={180}
-                  onError={() => setImgFailed(true)}
-                  className="h-full w-full object-cover"
-                />
-              )}
+              <span role="img" aria-label="A friendly dog" className="flex h-full w-full items-center justify-center text-7xl">
+                🐶
+              </span>
             </motion.button>
           </div>
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-gray-900/70">

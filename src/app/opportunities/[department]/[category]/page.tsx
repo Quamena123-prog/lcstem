@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import OpportunitiesShell from '@/components/opportunities/OpportunitiesShell';
 import OpportunityList from '@/components/opportunities/OpportunityList';
+import { categoryMeta } from '@/components/opportunities/meta';
 import { categories, departments } from '@/data/opportunities';
 
 export const revalidate = 3600;
@@ -46,18 +47,19 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       <nav aria-label={`${department.label} sections`} className="flex flex-wrap items-center gap-2 pt-4">
         {categories.map((c) => {
           const active = c.slug === category.slug;
+          const Icon = categoryMeta[c.slug].icon;
           return (
             <Link
               key={c.slug}
               href={`/opportunities/${department.slug}/${c.slug}`}
               aria-current={active ? 'page' : undefined}
-              className={`inline-flex min-h-10 items-center rounded-full border px-4 py-1.5 font-mono text-xs font-bold transition-colors ${
+              className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 py-1.5 font-mono text-xs font-bold transition-colors ${
                 active
                   ? 'border-purple-500 bg-purple-600 text-white'
                   : 'border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-100'
               }`}
             >
-              {c.label}
+              <Icon className="h-3.5 w-3.5" aria-hidden /> {c.label}
             </Link>
           );
         })}

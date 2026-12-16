@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
 import OpportunitiesShell from '@/components/opportunities/OpportunitiesShell';
 import OpportunityList from '@/components/opportunities/OpportunityList';
+import { categoryMeta } from '@/components/opportunities/meta';
 import { categories, departments } from '@/data/opportunities';
 
 export const revalidate = 3600;
@@ -36,15 +37,18 @@ export default async function DepartmentPage({ params }: DepartmentPageProps) {
     <OpportunitiesShell department={department} intro={`Current opportunities for ${department.name} students.`}>
       <nav aria-label="Jump to a section" className="flex flex-wrap items-center gap-2 pt-4">
         <span className="mr-1 font-mono text-xs uppercase tracking-wider text-gray-500">Jump to:</span>
-        {categories.map((category) => (
-          <a
-            key={category.slug}
-            href={`#${category.slug}`}
-            className="inline-flex min-h-10 items-center rounded-full border border-purple-200 bg-purple-50 px-4 py-1.5 font-mono text-xs font-bold text-purple-700 hover:bg-purple-100 transition-colors"
-          >
-            {category.label}
-          </a>
-        ))}
+        {categories.map((category) => {
+          const Icon = categoryMeta[category.slug].icon;
+          return (
+            <a
+              key={category.slug}
+              href={`#${category.slug}`}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-purple-200 bg-purple-50 px-4 py-1.5 font-mono text-xs font-bold text-purple-700 hover:bg-purple-100 transition-colors"
+            >
+              <Icon className="h-3.5 w-3.5" aria-hidden /> {category.label}
+            </a>
+          );
+        })}
       </nav>
 
       {categories.map((category) => (
@@ -55,7 +59,11 @@ export default async function DepartmentPage({ params }: DepartmentPageProps) {
           className="scroll-mt-20 pt-10"
         >
           <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-            <h2 id={`${category.slug}-heading`} className="font-serif text-2xl sm:text-3xl font-extrabold text-gray-900">
+            <h2
+              id={`${category.slug}-heading`}
+              className="flex items-center gap-3 font-serif text-2xl sm:text-3xl font-extrabold text-gray-900"
+            >
+              <CategoryIcon slug={category.slug} />
               {category.label}
             </h2>
             <Link
@@ -69,5 +77,14 @@ export default async function DepartmentPage({ params }: DepartmentPageProps) {
         </section>
       ))}
     </OpportunitiesShell>
+  );
+}
+
+function CategoryIcon({ slug }: { slug: keyof typeof categoryMeta }) {
+  const { icon: Icon, tile } = categoryMeta[slug];
+  return (
+    <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${tile}`}>
+      <Icon className="h-5 w-5" aria-hidden />
+    </span>
   );
 }
