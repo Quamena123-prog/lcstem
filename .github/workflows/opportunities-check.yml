@@ -1,0 +1,28 @@
+name: Opportunities check
+
+# Every Monday: list listings closing soon, closed listings to roll over to the next cycle,
+# listings whose next cycle needs re-checking, and broken links. Fails (and emails repo
+# watchers) when something needs attention.
+on:
+  schedule:
+    - cron: '0 13 * * 1'
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Check deadlines, cycles, and links
+        run: npm run check:opportunities -- --links | tee report.txt
+      - name: Add report to the run summary
+        if: always()
+        run: |
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat report.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"

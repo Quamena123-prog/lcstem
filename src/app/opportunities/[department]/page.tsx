@@ -4,8 +4,9 @@ import { notFound } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
 import OpportunitiesShell from '@/components/opportunities/OpportunitiesShell';
 import OpportunityList from '@/components/opportunities/OpportunityList';
+import OpportunityBrowser from '@/components/opportunities/OpportunityBrowser';
 import { categoryMeta } from '@/components/opportunities/meta';
-import { categories, departments } from '@/data/opportunities';
+import { categories, departments, getOpportunities, opportunities, todayET } from '@/data/opportunities';
 
 export const revalidate = 3600;
 export const dynamicParams = false;
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: DepartmentPageProps): Promise
   if (!department) return {};
   return {
     title: `${department.label} Opportunities`,
-    description: `Internships, scholarships, hackathons, research, and conferences for ${department.name} students at Livingstone College.`,
+    description: `Research programs, internships, scholarships, hackathons, and conferences for ${department.name} students at Livingstone College, with verified deadlines.`,
   };
 }
 
@@ -32,6 +33,19 @@ export default async function DepartmentPage({ params }: DepartmentPageProps) {
   const { department: slug } = await params;
   const department = departments.find((d) => d.slug === slug);
   if (!department) notFound();
+
+  // Departments with listings get the searchable, deadline-sorted browser.
+  if (getOpportunities(department.slug).length > 0) {
+    return (
+      <OpportunitiesShell department={department} intro={`Current opportunities for ${department.name} students, sorted by nearest deadline.`}>
+        <OpportunityBrowser
+          department={department}
+          listings={opportunities.filter((o) => o.departments.includes(department.slug))}
+          renderedOn={todayET()}
+        />
+      </OpportunitiesShell>
+    );
+  }
 
   return (
     <OpportunitiesShell department={department} intro={`Current opportunities for ${department.name} students.`}>

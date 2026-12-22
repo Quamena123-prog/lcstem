@@ -1,3 +1,12 @@
+import {
+  categories,
+  formatDate,
+  formatDeadline,
+  formatProgramDates,
+  getStatus,
+  statusLabels,
+  type Opportunity,
+} from '@/data/opportunities';
 import { SITE_URL } from './resend';
 
 /** Escapes user or content text before it goes into email HTML. */
@@ -47,7 +56,18 @@ const MAJORS: Record<string, { label: string; slug: string }> = {
   mathematics: { label: 'Mathematics', slug: 'mathematics' },
 };
 
-export function welcomeEmail({ firstName, major }: { firstName: string; major?: string }) {
+export function welcomeEmail({
+  firstName,
+  major,
+  openNow = [],
+  today,
+}: {
+  firstName: string;
+  major?: string;
+  /** Current listings for the subscriber's major, nearest deadline first (shown for Biology). */
+  openNow?: Opportunity[];
+  today?: string;
+}) {
   const name = firstName ? esc(firstName) : 'there';
   const dept = major ? MAJORS[major] : undefined;
   const oppsHref = `${SITE_URL}/opportunities${dept ? `/${dept.slug}` : ''}`;
@@ -60,6 +80,7 @@ export function welcomeEmail({ firstName, major }: { firstName: string; major?: 
   <li><b>Student wins</b>: competitions, awards and projects from your classmates</li>
   <li><b>News &amp; events</b>: workshops, info sessions and what's happening on campus</li>
 </ul>
+${dept && today && openNow.length ? currentOpportunitiesBlock(dept.label, openNow, today, oppsHref) : ''}
 <p style="margin:0 0 8px;font-size:13px;font-weight:800;letter-spacing:1.5px;color:${PURPLE}">START EXPLORING</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 ${card(oppsHref, '🚀', dept ? `${dept.label} opportunities` : 'Student opportunities', 'Internships, scholarships, hackathons, research and conferences.')}
@@ -149,6 +170,108 @@ export function inquiryReceiptEmail(name: string) {
 <p style="margin:0 0 16px;font-size:15px;line-height:1.7">We got your message and someone from LC STEM will get back to you soon. If you think of anything else, just reply to this email.</p>
 <p style="margin:0">${button(`${SITE_URL}/opportunities`, 'See student opportunities →')}</p>`,
       footer: `LC STEM · Livingstone College · Salisbury, NC · <a href="${SITE_URL}" style="color:#6B7280">lcstem.com</a>`,
+    }),
+  };
+}
+
+// ───────────────────────── Opportunity listings in emails ─────────────────────────
+
+const CATEGORY_EMOJI: Record<string, string> = {
+  research: '🔬',
+  internships: '💼',
+  scholarships: '🎓',
+  hackathons: '💻',
+  conferences: '🎤',
+  other: '✨',
+};
+
+function opportunityRow(o: Opportunity, today: string) {
+  const status = getStatus(o, today);
+  const canApply = Boolean(o.applyUrl) && status !== 'tba';
+  const badge =
+    status === 'closing-soon'
+      ? 'background:#FEF3C7;color:#92400E'
+      : status === 'tba'
+        ? 'background:#F3F4F6;color:#4B5563'
+        : 'background:#ECFDF5;color:#065F46';
+  const dates = formatProgramDates(o);
+  const meta = [
+    o.location,
+    status === 'tba' ? 'Dates to be announced' : `Deadline: ${formatDeadline(o)}`,
+    dates ? `Program: ${dates}` : '',
+    o.stipend ? `Stipend: ${o.stipend}` : '',
+  ].filter((m): m is string => Boolean(m));
+  return `<tr><td style="padding:6px 0"><div style="border:1px solid #EDE9FE;background:#FAF5FF;border-radius:14px;padding:14px 16px">
+  <span style="display:inline-block;${badge};font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:999px">${statusLabels[status]}</span>
+  <div style="margin-top:8px;font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:${PURPLE}">${esc(o.organization)}</div>
+  <div style="font-size:16px;font-weight:800;color:${INK};margin:2px 0 6px">${esc(o.title)}</div>
+  <div style="font-size:13px;line-height:1.6;color:#4B5563;margin-bottom:8px">${meta.map(esc).join(' · ')}</div>
+  <a href="${canApply ? o.applyUrl : o.url}" style="font-size:14px;font-weight:800;color:${PURPLE};text-decoration:none">${canApply ? 'Apply' : 'Official page'} →</a>${
+    canApply ? `&nbsp;&nbsp;<a href="${o.url}" style="font-size:13px;color:#6B7280">Program details</a>` : ''
+  }
+</div></td></tr>`;
+}
+
+/** Closing-soon first, then the next few deadlines, with a link to see everything. */
+function currentOpportunitiesBlock(label: string, list: Opportunity[], today: string, href: string, limit = 8) {
+  const active = list.filter((o) => !['tba', 'closed'].includes(getStatus(o, today)));
+  if (!active.length) return '';
+  const shown = active.slice(0, limit);
+  return `<p style="margin:0 0 6px;font-size:13px;font-weight:800;letter-spacing:1.5px;color:${PURPLE}">🔬 ${esc(label.toUpperCase())} OPPORTUNITIES OPEN RIGHT NOW</p>
+<p style="margin:0 0 4px;font-size:14px;line-height:1.6;color:#4B5563">${active.length} verified programs, nearest deadline first:</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${shown.map((o) => opportunityRow(o, today)).join('')}</table>
+${active.length > shown.length ? `<p style="margin:10px 0 20px;font-size:14px"><a href="${href}" style="color:${PURPLE};font-weight:800">See all ${active.length} on lcstem.com →</a></p>` : '<p style="margin:0 0 20px"></p>'}`;
+}
+
+/**
+ * One-time announcement of the verified Biology opportunities. Sent only by
+ * `npm run email:biology -- --send --confirm=...` after a person approves the preview.
+ */
+export function biologyAnnouncementEmail(list: Opportunity[], today: string) {
+  const href = `${SITE_URL}/opportunities/biology`;
+  const active = list.filter((o) => !['tba', 'closed'].includes(getStatus(o, today)));
+  const closingSoon = active.filter((o) => getStatus(o, today) === 'closing-soon');
+  const tba = list.filter((o) => getStatus(o, today) === 'tba');
+  const soonest = active.find((o) => o.deadlineOn);
+
+  const section = (title: string, rows: Opportunity[], color = PURPLE) =>
+    rows.length
+      ? `<p style="margin:22px 0 6px;font-size:13px;font-weight:800;letter-spacing:1.5px;color:${color}">${title}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows.map((o) => opportunityRow(o, today)).join('')}</table>`
+      : '';
+
+  const byCategory = categories
+    .map((c) => ({ c, rows: active.filter((o) => o.category === c.slug && getStatus(o, today) !== 'closing-soon') }))
+    .filter((g) => g.rows.length)
+    .map((g) => section(`${CATEGORY_EMOJI[g.c.slug] ?? '✨'} ${g.c.label.toUpperCase()} · ${g.rows.length}`, g.rows))
+    .join('');
+
+  const tbaBlock = tba.length
+    ? `<p style="margin:22px 0 6px;font-size:13px;font-weight:800;letter-spacing:1.5px;color:#4B5563">🗓️ NEXT CYCLE NOT ANNOUNCED YET</p>
+<p style="margin:0;font-size:14px;line-height:1.7;color:#4B5563">These programs haven't posted 2027 dates yet. They're on the site marked “Dates To Be Announced”, and we'll email you when they open: ${tba
+        .map((o) => `<a href="${o.url}" style="color:${PURPLE}">${esc(o.organization)}</a>`)
+        .join(', ')}.</p>`
+    : '';
+
+  const body = `
+<h1 style="margin:0 0 8px;font-size:24px;line-height:1.25;color:${INK}">Hey {{{contact.first_name|there}}}, ${active.length} Biology opportunities just went up 🔬</h1>
+<p style="margin:0;font-size:15px;line-height:1.7">We checked every one against its official program page. They're sorted by deadline${
+    soonest ? `, and the first one closes <b>${formatDate(soonest.deadlineOn!)}</b>` : ''
+  }, so don't wait.</p>
+${section('⏰ CLOSING SOON', closingSoon, '#B45309')}
+${byCategory}
+${tbaBlock}
+<p style="margin:26px 0 0">${button(href, 'See every Biology opportunity →')}</p>
+<p style="margin:16px 0 0;font-size:13px;line-height:1.6;color:#6B7280">Deadlines come from each program's official page and can change, so double-check before you apply. Questions? Just reply to this email.</p>`;
+
+  return {
+    subject: `${active.length} Biology summer opportunities are now on LC STEM 🔬`,
+    html: layout({
+      preheader: closingSoon.length
+        ? `${closingSoon.length} closing in the next two weeks. Deadlines, stipends and how to apply inside.`
+        : 'Deadlines, stipends and how to apply inside.',
+      body,
+      footer: `You subscribed to updates at <a href="${SITE_URL}" style="color:#6B7280">lcstem.com</a>. <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#6B7280">Unsubscribe</a> anytime.<br>LC STEM · Livingstone College · Salisbury, NC`,
     }),
   };
 }

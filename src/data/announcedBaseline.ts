@@ -1,3 +1,5 @@
+import { biologyLaunchKeys } from './biology-opportunities';
+
 /**
  * Everything that was already on the site when update emails were switched on
  * (Dec 16, 2026). These are never emailed. Anything added after this, like a new
@@ -49,3 +51,10 @@ export const announcedBaseline: string[] = [
   'event:3',
   'event:4',
 ];
+
+/**
+ * Items the daily cron must NOT email, because they go out in their own one-time email that a
+ * person approves first (see scripts/biology-announcement.mts). The 59 verified Biology listings
+ * added Dec 22, 2026 are here: without this, the daily cron would announce them automatically.
+ */
+export const announcedSeparately: string[] = [...biologyLaunchKeys];

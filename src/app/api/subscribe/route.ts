@@ -1,6 +1,7 @@
 import { FROM, INBOX, cleanEmail, cleanText, getResend, getSegmentId } from '@/lib/email/resend';
 import { tooManyRequests } from '@/lib/email/rateLimit';
 import { welcomeEmail } from '@/lib/email/templates';
+import { departments, getOpportunities, todayET } from '@/data/opportunities';
 
 const MAJORS = new Set(['cis', 'biology', 'mathematics']);
 
@@ -30,6 +31,13 @@ export async function POST(request: Request) {
   try {
     const segmentId = await getSegmentId(resend);
 
+    // Already subscribed: make sure they're in the segment, but don't send a second welcome email.
+    const existing = await resend.contacts.get(email);
+    if (existing.data && !existing.data.unsubscribed) {
+      await resend.contacts.segments.add({ email, segmentId });
+      return Response.json({ ok: true, alreadySubscribed: true });
+    }
+
     const created = await resend.contacts.create({
       email,
       firstName: firstName || undefined,
@@ -49,7 +57,10 @@ export async function POST(request: Request) {
       await resend.contacts.segments.add({ email, segmentId });
     }
 
-    const welcome = welcomeEmail({ firstName, major });
+    // New subscribers get everything open in their major right now (Biology has verified listings).
+    const today = todayET();
+    const dept = departments.find((d) => d.slug === major);
+    const welcome = welcomeEmail({ firstName, major, today, openNow: dept ? getOpportunities(dept.slug, undefined, today) : [] });
     const sent = await resend.emails.send(
       { from: FROM, to: email, replyTo: INBOX, subject: welcome.subject, html: welcome.html },
       { idempotencyKey: `welcome/${email}/${new Date().toISOString().slice(0, 10)}` },

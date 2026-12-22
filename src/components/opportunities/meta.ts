@@ -7,6 +7,7 @@ import {
   Laptop,
   Microscope,
   Presentation,
+  Sparkles,
   type LucideIcon,
 } from 'lucide-react';
 import type { Category, Department } from '@/data/opportunities';
@@ -37,6 +38,11 @@ export const categoryMeta: Record<Category['slug'], { icon: LucideIcon; blurb: s
     icon: Presentation,
     blurb: 'Present, network and learn',
     tile: 'bg-pink-100 text-pink-700',
+  },
+  other: {
+    icon: Sparkles,
+    blurb: 'Pre-med programs and more',
+    tile: 'bg-indigo-100 text-indigo-700',
   },
 };
 

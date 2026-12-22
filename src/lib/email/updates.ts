@@ -1,6 +1,6 @@
-import { categories, departments, getOpportunities } from '@/data/opportunities';
+import { categories, departments, formatDeadline, getOpportunities } from '@/data/opportunities';
 import { competitions, newsItems, studentProjects, studentSpotlights, upcomingEvents } from '@/data/stemData';
-import { announcedBaseline } from '@/data/announcedBaseline';
+import { announcedBaseline, announcedSeparately } from '@/data/announcedBaseline';
 import { SITE_URL } from './resend';
 import type { UpdateItem } from './templates';
 
@@ -25,7 +25,7 @@ export function collectUpdateItems(): UpdateItem[] {
           key: `opp:${o.id}`,
           section: 'Opportunities',
           title: `${o.title} (${o.organization})`,
-          summary: short(`${cat.label.replace(/s$/, '')} for ${depts} students.${o.deadline ? ` Deadline: ${o.deadline}.` : ''} ${o.description}`),
+          summary: short(`${cat.label.replace(/s$/, '')} for ${depts} students. Deadline: ${formatDeadline(o)}. ${o.description}`),
           href: `${SITE_URL}/opportunities/${dept.slug}/${cat.slug}`,
           cta: `See ${dept.label} ${cat.label.toLowerCase()}`,
         });
@@ -88,6 +88,6 @@ export function collectUpdateItems(): UpdateItem[] {
 
 /** Items that are not part of the launch baseline. Callers still filter out ones already emailed. */
 export function newSinceLaunch(): UpdateItem[] {
-  const baseline = new Set(announcedBaseline);
+  const baseline = new Set([...announcedBaseline, ...announcedSeparately]);
   return collectUpdateItems().filter((i) => !baseline.has(i.key));
 }
