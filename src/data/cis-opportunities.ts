@@ -178,4 +178,21 @@ export const cisOpportunities: Opportunity[] = [
     verifiedOn: '2026-12-24',
     addedOn: '2026-12-24',
   },
+  {
+    id: 'red-bull-new-york-data-analytics-crm-intern-2027',
+    title: '2027 Internship, Summer - Data Analytics & CRM',
+    organization: 'Red Bull New York',
+    location: 'Remote (part-time, about 20 hours per week)',
+    description:
+      'Part-time remote summer internship in data analytics and CRM, flexible around your academic schedule. Work includes Salesforce and Power BI dashboards, CRM migration, and Excel. Pay is not stated on the posting. No application deadline is stated, so apply early.',
+    eligibility: 'Currently enrolled undergraduate or graduate students in Data Analytics, Business Intelligence, Information Systems, Statistics, Sports Management, or a related quantitative field.',
+    departments: ['cis'],
+    category: 'internships',
+    cycle: 'Summer 2027',
+    datesStatus: 'deadline-not-posted',
+    url: 'https://jobs.smartrecruiters.com/RedBull/744000167524309-2027-internship-summer-data-analytics-crm',
+    expiresOn: '2027-03-31',
+    verifiedOn: '2026-12-24',
+    addedOn: '2026-12-24',
+  },
 ];
