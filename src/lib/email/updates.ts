@@ -1,4 +1,4 @@
-import { categories, departments, formatDeadline, getOpportunities } from '@/data/opportunities';
+import { categories, departments, formatDeadline, getOpportunities, opportunities } from '@/data/opportunities';
 import { competitions, newsItems, studentProjects, studentSpotlights, upcomingEvents } from '@/data/stemData';
 import { announcedBaseline, announcedSeparately } from '@/data/announcedBaseline';
 import { SITE_URL } from './resend';
@@ -10,12 +10,29 @@ const short = (text: string, max = 180) => (text.length > max ? `${text.slice(0,
 export function collectUpdateItems(): UpdateItem[] {
   const items: UpdateItem[] = [];
 
+
+  // CIS batch added Dec 24, 2026 (25 listings): announce once as a digest so the
+  // daily email cap does not split the batch across days. Individual items below skip these.
+  const cisBatch = opportunities.filter((o) => o.departments.includes('cis') && o.addedOn === '2026-12-24');
+  const cisBatchIds = new Set(cisBatch.map((o) => o.id));
+  if (cisBatch.length) {
+    items.push({
+      key: 'opp-batch:cis-2026-12-24',
+      section: 'Opportunities',
+      title: `${cisBatch.length} new CIS opportunities just posted`,
+      summary:
+        'Internships, research, scholarships, and short programs for CIS students, including LCLS, US CMS, Salesforce, eBay, Rubrik, NVIDIA, Waymo, and Google Summer of Code. Urgent: Science Buddy Scholarship closes Dec 31, 2026. Other early deadlines: IRTS Jan 15, Los Alamos AML Jan 19, DRW Jan 22, and LCLS Jan 25, 2027. See all deadlines and apply links on the CIS opportunities pages.',
+      href: `${SITE_URL}/opportunities/cis/internships`,
+      cta: 'See CIS opportunities',
+    });
+  }
+
   // Opportunities: link to the exact department + category page where it's listed
   const seen = new Set<string>();
   for (const dept of departments) {
     for (const cat of categories) {
       for (const o of getOpportunities(dept.slug, cat.slug)) {
-        if (seen.has(o.id)) continue;
+        if (seen.has(o.id) || cisBatchIds.has(o.id)) continue;
         seen.add(o.id);
         const depts = o.departments
           .map((d) => departments.find((x) => x.slug === d)?.label)
