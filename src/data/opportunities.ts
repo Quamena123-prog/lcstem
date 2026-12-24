@@ -12,6 +12,7 @@
  * `npm run check:opportunities` reports what needs updating for the next cycle.
  */
 import { biologyOpportunities } from './biology-opportunities';
+import { cisOpportunities } from './cis-opportunities';
 import { sharedOpportunities } from './shared-opportunities';
 
 export const departments = [
@@ -75,7 +76,7 @@ export interface Opportunity {
   addedOn: ISODate;
 }
 
-export const opportunities: Opportunity[] = [...biologyOpportunities, ...sharedOpportunities];
+export const opportunities: Opportunity[] = [...biologyOpportunities, ...cisOpportunities, ...sharedOpportunities];
 
 // ───────────────────────── Dates and status ─────────────────────────
 
