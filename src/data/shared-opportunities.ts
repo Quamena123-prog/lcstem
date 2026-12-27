@@ -23,4 +23,24 @@ export const sharedOpportunities: Opportunity[] = [
     verifiedOn: '2026-12-24',
     addedOn: '2026-12-24',
   },
+  {
+    id: 'lcnaa-annual-scholarship-2027',
+    title: '2027 LCNAA Annual Scholarship',
+    organization: 'Livingstone College National Alumni Association (LCNAA)',
+    location: 'Livingstone College, Salisbury, NC',
+    description:
+      'Financial assistance from Livingstone alumni for Blue Bears with unmet financial need who take part in community service and keep solid academic performance. The LCNAA Scholarship Fund (1701) is alumni investing in current Livingstone students. Yesterday\'s Blue Bears investing in tomorrow\'s leaders. How to apply: go to fftcscholarships.communityforce.com, search "LCNAA", select "LCNAA Scholarship", click Apply, then Create New Account and complete the application.',
+    eligibility:
+      'Full-time Livingstone College student, minimum cumulative GPA of 3.0, and demonstrated unmet financial need. Community service and solid academic performance are part of what the fund looks for.',
+    departments: ['cis', 'biology', 'mathematics'],
+    category: 'scholarships',
+    cycle: '2027',
+    datesStatus: 'confirmed',
+    deadlineOn: '2027-03-15',
+    stipend: 'Award amount not stated in the announcement',
+    url: 'https://fftcscholarships.communityforce.com',
+    expiresOn: '2027-03-15',
+    verifiedOn: '2026-12-26',
+    addedOn: '2026-12-26',
+  },
 ];
