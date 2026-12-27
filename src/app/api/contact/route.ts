@@ -42,7 +42,9 @@ export async function POST(request: Request) {
     to: INBOX,
     replyTo: `${name.replace(/[<>"]/g, '')} <${email}>`,
     subject: `[LC STEM] ${topic}: ${name}`,
-    html: inquiryEmail({ name, email, topic, major, message }),
+    html:
+      inquiryEmail({ name, email, topic, major, message }) +
+      (body.subscribe === true ? '<p><b>They also subscribed to LC STEM updates.</b></p>' : ''),
   });
   if (sent.error) {
     console.error('Inquiry email failed', sent.error);

@@ -1,6 +1,6 @@
 import { FROM, INBOX, cleanEmail, cleanText, getResend, getSegmentId } from '@/lib/email/resend';
 import { tooManyRequests } from '@/lib/email/rateLimit';
-import { welcomeEmail } from '@/lib/email/templates';
+import { esc, welcomeEmail } from '@/lib/email/templates';
 import { departments, getOpportunities, todayET } from '@/data/opportunities';
 
 const MAJORS = new Set(['cis', 'biology', 'mathematics']);
@@ -66,6 +66,20 @@ export async function POST(request: Request) {
       { idempotencyKey: `welcome/${email}/${new Date().toISOString().slice(0, 10)}` },
     );
     if (sent.error) console.error('Welcome email failed', sent.error);
+
+    // Tell the admin inbox about the new subscriber (not sent for people who
+    // were already subscribed, who return earlier above).
+    const admin = await resend.emails.send(
+      {
+        from: FROM,
+        to: INBOX,
+        replyTo: email,
+        subject: `[LC STEM] New subscriber: ${email}`,
+        html: `<p>A new student subscribed to LC STEM updates on lcstem.com.</p><p><b>Email:</b> ${esc(email)}<br><b>Name:</b> ${esc([firstName, lastName].filter(Boolean).join(' ') || 'Not given')}<br><b>Major:</b> ${esc(major ?? 'Not given')}</p><p>They were added to the LC STEM Updates list and sent the welcome email. Hit reply to answer them directly.</p>`,
+      },
+      { idempotencyKey: `new-subscriber/${email}/${new Date().toISOString().slice(0, 10)}` },
+    );
+    if (admin.error) console.error('New subscriber notice failed', admin.error);
 
     return Response.json({ ok: true });
   } catch (err) {

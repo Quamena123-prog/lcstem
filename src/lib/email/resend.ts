@@ -2,7 +2,13 @@ import { Resend } from 'resend';
 
 export const SITE_URL = 'https://www.lcstem.com';
 export const FROM = 'LC STEM <updates@lcstem.com>';
-export const INBOX = 'info@lcstem.com';
+// Admin inbox: contact inquiries, replies to welcome/announcement emails, and
+// new-subscriber notices land here. Announcements still send from updates@lcstem.com
+// (the verified Resend domain); Resend cannot send as a gmail.com address.
+export const INBOX = 'lcstem1879@gmail.com';
+// Public address shown on the site. Direct mail to it forwards via ImprovMX;
+// point that forwarding at INBOX so it lands in the same place.
+export const PUBLIC_INBOX = 'info@lcstem.com';
 const SEGMENT_NAME = 'LC STEM Updates';
 
 let client: Resend | null = null;
