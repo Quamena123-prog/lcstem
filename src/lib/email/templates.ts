@@ -77,6 +77,7 @@ export function welcomeEmail({
 <p style="margin:0 0 8px;font-size:13px;font-weight:800;letter-spacing:1.5px;color:${PURPLE}">HERE'S WHAT YOU'LL GET</p>
 <ul style="margin:0 0 20px;padding-left:20px;font-size:15px;line-height:1.8">
   <li><b>New opportunities</b>: internships, scholarships, hackathons, research and conferences${dept ? ` (we'll point out the ones for <b>${dept.label}</b>)` : ''}</li>
+  <li><b>Deadline reminders</b>: a heads-up about a week before an application closes, and again right before the deadline</li>
   <li><b>Student wins</b>: competitions, awards and projects from your classmates</li>
   <li><b>News &amp; events</b>: workshops, info sessions and what's happening on campus</li>
 </ul>
@@ -105,6 +106,7 @@ export type UpdateItem = { key: string; section: string; title: string; summary:
 
 const SECTION_EMOJI: Record<string, string> = {
   Opportunities: '🚀',
+  'Deadline reminders': '⏰',
   Achievements: '🏆',
   'Featured Students': '⭐',
   'News & Events': '📅',
@@ -113,8 +115,18 @@ const SECTION_EMOJI: Record<string, string> = {
 export function updatesEmail(items: UpdateItem[]) {
   const sections = [...new Set(items.map((i) => i.section))];
   const lead = items[0];
+  const reminders = items.filter((i) => i.section === 'Deadline reminders');
+  const fresh = items.filter((i) => i.section !== 'Deadline reminders');
   const subject =
-    items.length === 1 ? `New on LC STEM: ${lead.title}` : `New on LC STEM: ${lead.title} + ${items.length - 1} more`;
+    fresh.length === 0
+      ? reminders.length === 1
+        ? `⏰ Deadline reminder: ${lead.title}`
+        : `⏰ ${reminders.length} LC STEM deadlines closing soon`
+      : reminders.length > 0
+        ? `New on LC STEM: ${fresh[0].title} + deadlines closing soon`
+        : items.length === 1
+          ? `New on LC STEM: ${lead.title}`
+          : `New on LC STEM: ${lead.title} + ${items.length - 1} more`;
   const blocks = sections
     .map((section) => {
       const rows = items
@@ -132,8 +144,8 @@ export function updatesEmail(items: UpdateItem[]) {
     })
     .join('');
   const body = `
-<h1 style="margin:0 0 8px;font-size:24px;line-height:1.25;color:${INK}">Hey {{{contact.first_name|there}}}, there's something new on LC STEM 👀</h1>
-<p style="margin:0;font-size:15px;line-height:1.7">Here's what just went up on lcstem.com. Tap any link to jump straight to it.</p>
+<h1 style="margin:0 0 8px;font-size:24px;line-height:1.25;color:${INK}">Hey {{{contact.first_name|there}}}, ${fresh.length === 0 ? 'a deadline is coming up ⏰' : "there's something new on LC STEM 👀"}</h1>
+<p style="margin:0;font-size:15px;line-height:1.7">${fresh.length === 0 ? 'These applications close soon. Tap any link to apply before the deadline.' : reminders.length > 0 ? "Here's what just went up on lcstem.com, plus deadlines closing soon so you don't miss them." : "Here's what just went up on lcstem.com. Tap any link to jump straight to it."}</p>
 ${blocks}
 <p style="margin:26px 0 0">${button(SITE_URL, 'Visit lcstem.com →')}</p>`;
   return {

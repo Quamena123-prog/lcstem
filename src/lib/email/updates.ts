@@ -1,4 +1,4 @@
-import { categories, departments, formatDeadline, getOpportunities, opportunities } from '@/data/opportunities';
+import { categories, departments, formatDeadline, getOpportunities, opportunities, todayET } from '@/data/opportunities';
 import { competitions, newsItems, studentProjects, studentSpotlights, upcomingEvents } from '@/data/stemData';
 import { announcedBaseline, announcedSeparately } from '@/data/announcedBaseline';
 import { SITE_URL } from './resend';
@@ -107,4 +107,43 @@ export function collectUpdateItems(): UpdateItem[] {
 export function newSinceLaunch(): UpdateItem[] {
   const baseline = new Set([...announcedBaseline, ...announcedSeparately]);
   return collectUpdateItems().filter((i) => !baseline.has(i.key));
+}
+
+/**
+ * Deadline reminders for subscribers, sent by the same daily cron as new-listing
+ * updates. Each open listing with a confirmed deadline gets at most two reminders:
+ * one about a week out (6-7 days left, so a missed cron day still catches it) and
+ * one final reminder (0-2 days left). The window is part of the key, and keys are
+ * recorded in broadcast names by the cron, so a listing is never reminded twice
+ * in the same window. Listings with no confirmed deadline never remind.
+ */
+export function deadlineReminderItems(today: string = todayET()): UpdateItem[] {
+  const items: { daysLeft: number; item: UpdateItem }[] = [];
+  for (const o of opportunities) {
+    if (!o.deadlineOn || o.datesStatus !== 'confirmed') continue;
+    if (o.opensOn && o.opensOn > today) continue;
+    const daysLeft = Math.round((Date.parse(`${o.deadlineOn}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
+    const window = daysLeft >= 6 && daysLeft <= 7 ? 'remind7' : daysLeft >= 0 && daysLeft <= 2 ? 'remind2' : null;
+    if (!window) continue;
+    const dept = departments.find((d) => d.slug === o.departments[0]);
+    const cat = categories.find((c) => c.slug === o.category);
+    if (!dept || !cat) continue;
+    const depts = o.departments
+      .map((d) => departments.find((x) => x.slug === d)?.label)
+      .filter(Boolean)
+      .join(', ');
+    const when = daysLeft === 0 ? 'closes today' : daysLeft === 1 ? 'closes tomorrow' : `closes in ${daysLeft} days`;
+    items.push({
+      daysLeft,
+      item: {
+        key: `${window}:${o.id}:${o.deadlineOn}`,
+        section: 'Deadline reminders',
+        title: `${o.title} (${o.organization})`,
+        summary: short(`⏰ ${when} (${formatDeadline(o)}). ${cat.label.replace(/s$/, '')} for ${depts} students. ${o.description}`),
+        href: `${SITE_URL}/opportunities/${dept.slug}/${cat.slug}`,
+        cta: `Apply before it closes`,
+      },
+    });
+  }
+  return items.sort((a, b) => a.daysLeft - b.daysLeft || a.item.title.localeCompare(b.item.title)).map((x) => x.item);
 }

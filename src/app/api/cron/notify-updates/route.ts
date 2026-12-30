@@ -1,7 +1,7 @@
 import { FROM, INBOX, getResend, getSegmentId } from '@/lib/email/resend';
 import { biologyAnnouncementEmail, updatesEmail } from '@/lib/email/templates';
 import { getOpportunities, todayET } from '@/data/opportunities';
-import { newSinceLaunch } from '@/lib/email/updates';
+import { deadlineReminderItems, newSinceLaunch } from '@/lib/email/updates';
 
 // Never cache: this runs on a schedule and must see the latest deploy.
 export const dynamic = 'force-dynamic';
@@ -61,9 +61,13 @@ export async function GET(request: Request) {
   }
 
   const fresh = newSinceLaunch().filter((i) => !announced.has(i.key));
-  if (fresh.length === 0) return Response.json({ ok: true, sent: 0, biologyBroadcast });
+  // Deadline reminders ride in the same daily email (one broadcast, not a second
+  // send). Their keys land in the broadcast name too, so each reminder window
+  // sends only once even if the cron runs again.
+  const reminders = deadlineReminderItems().filter((i) => !announced.has(i.key));
+  if (fresh.length === 0 && reminders.length === 0) return Response.json({ ok: true, sent: 0, biologyBroadcast });
 
-  const items = fresh.slice(0, 15);
+  const items = [...reminders, ...fresh].slice(0, 15);
   const email = updatesEmail(items);
   const { data, error } = await resend.broadcasts.create({
     name: `${NAME_PREFIX}${items.map((i) => i.key).join(' ')}`,
