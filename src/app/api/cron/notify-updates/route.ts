@@ -7,14 +7,26 @@ import { deadlineReminderItems, newSinceLaunch } from '@/lib/email/updates';
 export const dynamic = 'force-dynamic';
 
 const NAME_PREFIX = 'auto-update ';
+
+/**
+ * Broadcast names record which item keys were already emailed, so they must
+ * stay short enough for Resend to accept. A busy day (several new listings
+ * plus deadline reminders) can make one name very long, so items are sent in
+ * chunks whose names stay under this length. Each chunk is its own broadcast;
+ * dedup by key still prevents any item being emailed twice.
+ */
+const MAX_NAME_LENGTH = 180;
+
 /** One-time Biology launch email (approved Dec 22, 2026). Its broadcast name makes it send only once. */
 const BIOLOGY_LAUNCH = 'biology-launch-2027';
 
 /**
- * Runs daily (see vercel.json). Finds anything new on the site that hasn't been
- * emailed yet and sends one update email to every subscriber, with links to
- * exactly where each item was posted. Which items were already emailed is read
- * back from the names of earlier broadcasts, so re-running it never double-sends.
+ * Runs daily (see vercel.json, with a midday catch-up run in case the morning
+ * run is missed or fails, since Vercel does not retry cron invocations).
+ * Finds anything new on the site that hasn't been emailed yet and sends one
+ * update email to every subscriber, with links to exactly where each item was
+ * posted. Which items were already emailed is read back from the names of
+ * earlier broadcasts, so re-running it never double-sends.
  */
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
@@ -31,7 +43,10 @@ export async function GET(request: Request) {
   let after: string | undefined;
   for (let page = 0; page < 20; page++) {
     const { data, error } = await resend.broadcasts.list(after ? { limit: 100, after } : { limit: 100 });
-    if (error) return Response.json({ error: error.message }, { status: 502 });
+    if (error) {
+      console.error('notify-updates: could not list broadcasts', error.message);
+      return Response.json({ error: error.message }, { status: 502 });
+    }
     for (const b of data?.data ?? []) {
       if (b.name === BIOLOGY_LAUNCH) biologyLaunchSent = true;
       if (b.name?.startsWith(NAME_PREFIX)) b.name.slice(NAME_PREFIX.length).split(' ').forEach((k) => announced.add(k));
@@ -56,29 +71,60 @@ export async function GET(request: Request) {
       html: bio.html,
       send: true,
     });
-    if (error) return Response.json({ error: error.message }, { status: 502 });
+    if (error) {
+      console.error('notify-updates: biology launch broadcast failed', error.message);
+      return Response.json({ error: error.message }, { status: 502 });
+    }
     biologyBroadcast = data?.id;
   }
 
   const fresh = newSinceLaunch().filter((i) => !announced.has(i.key));
+
   // Deadline reminders ride in the same daily email (one broadcast, not a second
   // send). Their keys land in the broadcast name too, so each reminder window
-  // sends only once even if the cron runs again.
-  const reminders = deadlineReminderItems().filter((i) => !announced.has(i.key));
+  // sends only once even if the cron runs again. A listing being announced as
+  // new today is not also listed as a deadline reminder in the same email.
+  const freshIds = new Set(fresh.map((i) => i.key.replace(/^opp:/, '')));
+  const reminders = deadlineReminderItems().filter((i) => {
+    if (announced.has(i.key)) return false;
+    const id = i.key.split(':').slice(1, -1).join(':');
+    return !freshIds.has(id);
+  });
+
   if (fresh.length === 0 && reminders.length === 0) return Response.json({ ok: true, sent: 0, biologyBroadcast });
 
   const items = [...reminders, ...fresh].slice(0, 15);
-  const email = updatesEmail(items);
-  const { data, error } = await resend.broadcasts.create({
-    name: `${NAME_PREFIX}${items.map((i) => i.key).join(' ')}`,
-    segmentId,
-    from: FROM,
-    replyTo: INBOX,
-    subject: email.subject,
-    html: email.html,
-    send: true,
-  });
-  if (error) return Response.json({ error: error.message }, { status: 502 });
 
-  return Response.json({ ok: true, sent: items.length, broadcast: data?.id, items: items.map((i) => i.key), biologyBroadcast });
+  // Split into chunks whose broadcast names stay under the length cap, so a
+  // busy day cannot make Resend reject the whole send.
+  const chunks: (typeof items)[] = [];
+  for (const item of items) {
+    const last = chunks[chunks.length - 1];
+    const nameLength = (chunk: typeof items) => NAME_PREFIX.length + chunk.map((i) => i.key).join(' ').length;
+    if (last && nameLength([...last, item]) <= MAX_NAME_LENGTH) last.push(item);
+    else chunks.push([item]);
+  }
+
+  const broadcasts: (string | undefined)[] = [];
+  let sent = 0;
+  for (const chunk of chunks) {
+    const email = updatesEmail(chunk);
+    const { data, error } = await resend.broadcasts.create({
+      name: `${NAME_PREFIX}${chunk.map((i) => i.key).join(' ')}`,
+      segmentId,
+      from: FROM,
+      replyTo: INBOX,
+      subject: email.subject,
+      html: email.html,
+      send: true,
+    });
+    if (error) {
+      console.error('notify-updates: broadcast failed', error.message, chunk.map((i) => i.key));
+      return Response.json({ error: error.message, sent, broadcasts, biologyBroadcast }, { status: 502 });
+    }
+    broadcasts.push(data?.id);
+    sent += chunk.length;
+  }
+
+  return Response.json({ ok: true, sent, broadcasts, items: items.map((i) => i.key), biologyBroadcast });
 }
