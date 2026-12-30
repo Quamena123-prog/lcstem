@@ -1295,6 +1295,31 @@ export const biologyOpportunities: Opportunity[] = [
     verifiedOn: '2026-12-29',
     addedOn: '2026-12-29',
   },
+  {
+    id: 'roswell-park-sure-can-2027',
+    title: 'College Summer Research Experience in Cancer (SURE-CAN)',
+    organization: 'Roswell Park Comprehensive Cancer Center',
+    location: 'Buffalo, NY',
+    description:
+      'Ten weeks of hands-on cancer research with world-class mentors, including meaningful research projects, professional development, networking, and coursework. College program runs May 31 to August 6, 2027. A separate high school program runs June 28 to August 6, 2027 for Western New York juniors only. Urgent: application and recommendations are due January 1, 2027.',
+    eligibility:
+      'College juniors in the graduating class of 2028, or college sophomores in a SUNY C-STEP, LSAMP, or McNair program. U.S. citizens or permanent residents only, available full-time for the program.',
+    departments: ['biology'],
+    category: 'research',
+    cycle: 'Summer 2027',
+    datesStatus: 'confirmed',
+    opensOn: '2026-10-01',
+    deadlineOn: '2027-01-01',
+    programStart: '2027-05-31',
+    programEnd: '2027-08-06',
+    stipend: '$6,000 living allowance for eligible participants, paid every two weeks',
+    support: 'Allowance can cover food, lodging, and incidental expenses. Participants arrange their own lodging and travel to Buffalo; housing options are shared after acceptance.',
+    url: 'https://www.roswellpark.org/education/high-school-undergrad',
+    expiresOn: '2027-01-01',
+    verifiedOn: '2026-12-29',
+    addedOn: '2026-12-29',
+  },
+
 ];
 
 /** Update-email keys for the launch batch, announced in the one-time, approval-gated Biology email. */
