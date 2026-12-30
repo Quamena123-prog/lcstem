@@ -43,4 +43,25 @@ export const sharedOpportunities: Opportunity[] = [
     verifiedOn: '2026-12-26',
     addedOn: '2026-12-26',
   },
+  {
+    id: 'aspire-leaders-program-2027',
+    title: 'Aspire Leaders Program 2027',
+    organization: 'Aspire Institute (founded at Harvard)',
+    location: 'Online (3 to 5 hours per week, self-paced with live masterclasses)',
+    description:
+      'Free six-week online leadership program, January 21 to March 4, 2027, for students and recent graduates. Learn leadership, communication, and career skills with curriculum designed and taught by Harvard faculty, live masterclasses, and a global network from 195 countries. Build your resume, LinkedIn, and personal pitch, get mentorship and career guidance, and earn a free certificate of completion. After graduating, you can apply for a Community Action Award of up to $5,000 to fund a community project. No application fee and no tuition.',
+    eligibility:
+      'Ages 18 to 29, currently enrolled in or graduated from a university program, and first-generation to attend university or from a limited-income background. No essays and no recommendation letters.',
+    departments: ['cis', 'biology', 'mathematics'],
+    category: 'conferences',
+    cycle: '2027',
+    datesStatus: 'confirmed',
+    deadlineOn: '2027-01-10',
+    stipend: 'Free. Certificate included. Alumni can apply for up to $5,000 community project funding',
+    letters: 'None required',
+    url: 'https://www.aspireleaders.org/program/aspire-leaders-program/',
+    expiresOn: '2027-01-10',
+    verifiedOn: '2026-12-30',
+    addedOn: '2026-12-30',
+  },
 ];
