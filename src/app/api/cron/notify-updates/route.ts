@@ -15,7 +15,22 @@ const NAME_PREFIX = 'auto-update ';
  * chunks whose names stay under this length. Each chunk is its own broadcast;
  * dedup by key still prevents any item being emailed twice.
  */
-const MAX_NAME_LENGTH = 180;
+const MAX_NAME_LENGTH = 70; // Resend rejects broadcast names over 70 characters
+
+/** Deterministic short alias for keys too long to fit a 70-char broadcast name. */
+function storedKey(key: string): string {
+  if (NAME_PREFIX.length + key.length <= MAX_NAME_LENGTH) return key;
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < key.length; i++) {
+    const ch = key.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return `h:${(h2 >>> 0).toString(16).padStart(8, '0')}${(h1 >>> 0).toString(16).padStart(8, '0')}`;
+}
 
 /** One-time Biology launch email (approved Dec 22, 2026). Its broadcast name makes it send only once. */
 const BIOLOGY_LAUNCH = 'biology-launch-2027';
@@ -87,7 +102,7 @@ export async function GET(request: Request) {
     biologyBroadcast = data?.id;
   }
 
-  const fresh = newSinceLaunch().filter((i) => !announced.has(i.key));
+  const fresh = newSinceLaunch().filter((i) => !announced.has(i.key) && !announced.has(storedKey(i.key)));
 
   // Deadline reminders ride in the same daily email (one broadcast, not a second
   // send). Their keys land in the broadcast name too, so each reminder window
@@ -95,7 +110,7 @@ export async function GET(request: Request) {
   // new today is not also listed as a deadline reminder in the same email.
   const freshIds = new Set(fresh.map((i) => i.key.replace(/^opp:/, '')));
   const reminders = deadlineReminderItems().filter((i) => {
-    if (announced.has(i.key)) return false;
+    if (announced.has(i.key) || announced.has(storedKey(i.key))) return false;
     const id = i.key.split(':').slice(1, -1).join(':');
     return !freshIds.has(id);
   });
@@ -109,7 +124,7 @@ export async function GET(request: Request) {
   const chunks: (typeof items)[] = [];
   for (const item of items) {
     const last = chunks[chunks.length - 1];
-    const nameLength = (chunk: typeof items) => NAME_PREFIX.length + chunk.map((i) => i.key).join(' ').length;
+    const nameLength = (chunk: typeof items) => NAME_PREFIX.length + chunk.map((i) => storedKey(i.key)).join(' ').length;
     if (last && nameLength([...last, item]) <= MAX_NAME_LENGTH) last.push(item);
     else chunks.push([item]);
   }
@@ -119,7 +134,7 @@ export async function GET(request: Request) {
   for (const chunk of chunks) {
     const email = updatesEmail(chunk);
     const { data, error } = await resend.broadcasts.create({
-      name: `${NAME_PREFIX}${chunk.map((i) => i.key).join(' ')}`,
+      name: `${NAME_PREFIX}${chunk.map((i) => storedKey(i.key)).join(' ')}`,
       segmentId,
       from: FROM,
       replyTo: INBOX,
