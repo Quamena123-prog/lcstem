@@ -1274,6 +1274,27 @@ export const biologyOpportunities: Opportunity[] = [
     verifiedOn: checked,
     addedOn: added,
   },
+  {
+    id: 'nyu-langone-gems-summer-2027',
+    title: 'Generating Emerging Medical Scholars (GEMS) Summer 2027 Internship',
+    organization: 'NYU Langone Health – Institute for Excellence in Health Equity',
+    location: 'New York, NY (in-person)',
+    description:
+      'Summer research internship on health equity and health disparities across populations and health conditions, with mentorship by NYU Grossman School of Medicine faculty, hands-on learning about research and scientific processes, professional development and networking, and participation in a summer research symposium. The internship runs June to August 2027, with interviews and acceptances in March 2027. Questions: GEMSProgram@nyulangone.org.',
+    eligibility:
+      'Undergraduate students who can work full-time, in-person at the NYC offices and will continue undergraduate studies in Fall 2027, interested in a career in research, health equity, or STEM, with strong time management and attention to detail.',
+    departments: ['biology'],
+    category: 'internships',
+    cycle: 'Summer 2027',
+    datesStatus: 'confirmed',
+    opensOn: '2026-11-30',
+    deadlineOn: '2027-01-31',
+    deadlineTime: '11:59 p.m. ET',
+    url: 'https://tinyurl.com/GEMSIntern2027',
+    expiresOn: '2027-01-31',
+    verifiedOn: '2026-12-29',
+    addedOn: '2026-12-29',
+  },
 ];
 
 /** Update-email keys for the launch batch, announced in the one-time, approval-gated Biology email. */
