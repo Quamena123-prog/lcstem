@@ -64,4 +64,26 @@ export const sharedOpportunities: Opportunity[] = [
     verifiedOn: '2026-12-30',
     addedOn: '2026-12-30',
   },
+  {
+    id: 'george-lynch-power-forward-2026',
+    title: 'George Lynch Power Forward HBCU Scholarship',
+    organization: 'HBCU Heroes',
+    location: 'Online application',
+    description:
+      'URGENT: closes tonight, December 31, 2026 at 11:59 p.m. ET. $500 scholarship for one HBCU student, first in a monthly HBCU Heroes series. No long essay: answer three short questions, three to five sentences each, on your career goal, one step you will take in the next 90 days, and how the award helps you move forward. Recipient notified January 5, 2027. HBCU Heroes also announced the Josh Powell Power Move HBCU Scholarship opening January 1, 2027.',
+    eligibility:
+      'Currently enrolled HBCU freshmen, sophomores, juniors, and seniors, all majors, cumulative GPA 2.5 or higher. First-semester students with no college GPA yet can use their final high school cumulative GPA. You do not need to be an athlete.',
+    departments: ['cis', 'biology', 'mathematics'],
+    category: 'scholarships',
+    cycle: '2026',
+    datesStatus: 'confirmed',
+    opensOn: '2026-12-01',
+    deadlineOn: '2026-12-31',
+    stipend: '$500',
+    letters: 'None required',
+    url: 'https://hbcuheroes.org/george-lynch-scholarship/',
+    expiresOn: '2026-12-31',
+    verifiedOn: '2026-12-31',
+    addedOn: '2026-12-31',
+  },
 ];
