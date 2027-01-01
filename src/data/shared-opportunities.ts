@@ -86,4 +86,26 @@ export const sharedOpportunities: Opportunity[] = [
     verifiedOn: '2026-12-31',
     addedOn: '2026-12-31',
   },
+  {
+    id: 'josh-powell-power-move-2027',
+    title: 'Josh Powell Power Move HBCU Scholarship',
+    organization: 'HBCU Heroes',
+    location: 'Online application',
+    description:
+      '$500 scholarship for one HBCU student, from HBCU Heroes in partnership with Crown 3 League. No essay: answer three short questions, three to five sentences each, about a power move you have made, how you give back, and your next power move. About 10 minutes to apply. December George Lynch applicants who were not selected may apply again. Recipient notified by February 5, 2027.',
+    eligibility:
+      'Currently enrolled HBCU or Predominantly Black Institution students, freshman through graduate student, all majors, cumulative GPA 2.5 or higher. You do not need to be an athlete.',
+    departments: ['cis', 'biology', 'mathematics'],
+    category: 'scholarships',
+    cycle: '2027',
+    datesStatus: 'confirmed',
+    opensOn: '2027-01-01',
+    deadlineOn: '2027-01-31',
+    stipend: '$500',
+    letters: 'None required',
+    url: 'https://hbcuheroes.org/josh-powell-scholarship/',
+    expiresOn: '2027-01-31',
+    verifiedOn: '2027-01-01',
+    addedOn: '2027-01-01',
+  },
 ];
